@@ -570,6 +570,7 @@ html[data-skin="spg"] .modb[aria-checked="true"] { background: var(--red); color
 html[data-skin="spg"] .mbtn[aria-pressed="true"] { background: var(--dark); color: var(--body); box-shadow: none; transform: translate(2px, 2px); }
 </style>
 
+  <link rel="stylesheet" href="sampler-sheet.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -777,6 +778,13 @@ html[data-skin="spg"] .mbtn[aria-pressed="true"] { background: var(--dark); colo
       <p class="mnote"><b>LOOP</b> registra le battute scelte, esatte, dall'inizio di una battuta: il file si ripete senza buchi in un DAW. <b>JAM LIBERA</b> registra da subito finché premi FERMA, con scatter e manopole. Il WAV finisce nella cartella Download.</p>
     </section>
 
+    <section class="sec" aria-label="Campionatore">
+      <span class="label">CAMPIONATORE</span>
+      <div class="mgrid">
+        <button class="hw mbtn" data-act="sampler">SAMPLER</button>
+      </div>
+      <p class="mnote">Importa o registra campioni da tab del browser, URL, file, o microfono in un'unica interfaccia.</p>
+    </section>
     <section class="sec" aria-label="Audio">
       <span class="label">AUDIO</span>
       <div class="mgrid" role="radiogroup" aria-label="Modalità audio">
@@ -883,6 +891,97 @@ html[data-skin="spg"] .mbtn[aria-pressed="true"] { background: var(--dark); colo
       <button class="hw mbtn chop-exp" data-act="chopExport">ESPORTA SLICE (.ZIP)</button>
     </div>
     <p class="mnote"><b>Tocca</b> una slice per sentirla. <b>Trascina</b> un taglio per spostarlo. <b>Tieni premuto</b> per aggiungere un taglio, o su un taglio per toglierlo. Massimo 16 slice: nel ROLL i pad suonano le slice, nel sequencer la manopola <b>SLICE</b> (anche in P-LOCK) sceglie quale suona e <b>LEN</b> quanta parte. L'export salva ogni slice come WAV, pronto per un campionatore come il Model:Samples.</p>
+  </div>
+</div>
+
+<div class="sheet" id="samplerSheet" hidden role="dialog" aria-modal="true" aria-labelledby="samplerTitle">
+  <div class="sheet-card">
+    <div class="row-between">
+      <b class="sheet-title" id="samplerTitle">SAMPLER</b>
+      <button class="ghost" data-act="samplerClose">CHIUDI</button>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="seg" role="tablist" aria-label="Sorgente audio">
+      <button class="segb" role="tab" aria-selected="true" data-act="samplerTab" data-tab="mic">MIC</button>
+      <button class="segb" role="tab" aria-selected="false" data-act="samplerTab" data-tab="tab">TAB</button>
+      <button class="segb" role="tab" aria-selected="false" data-act="samplerTab" data-tab="url">URL</button>
+      <button class="segb" role="tab" aria-selected="false" data-act="samplerTab" data-tab="file">FILE</button>
+    </div>
+
+    <!-- Waveform Preview (shown for all sources) -->
+    <div class="wavebox" id="samplerWaveBox" hidden>
+      <canvas id="samplerCanvas" tabindex="0" role="img" aria-label="Anteprima della forma d'onda"></canvas>
+    </div>
+
+    <!-- Preview Metadata -->
+    <div class="sampler-meta" id="samplerMeta" hidden>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px;">
+        <div><span class="label">DURATA</span><b id="samplerDuration">0.00 s</b></div>
+        <div><span class="label">SAMPLE RATE</span><b id="samplerSampleRate">48 kHz</b></div>
+      </div>
+    </div>
+
+    <!-- Tab Content: MIC RECORDING -->
+    <div id="samplerTab-mic" role="tabpanel" aria-labelledby="samplerTab-mic" class="sampler-tab-panel">
+      <span class="label">REGISTRA DAL MICROFONO</span>
+      <div class="mgrid">
+        <button class="hw mbtn rec" id="samplerMicRec" data-act="samplerMicStart">● REGISTRA</button>
+        <button class="hw mbtn" id="samplerMicStop" data-act="samplerMicStop" disabled>FERMA</button>
+      </div>
+      <p class="mmsg" id="samplerMicMsg" aria-live="polite"></p>
+      <p class="mnote">Registra fino a 30 secondi. Massima qualità: 48 kHz / 16-bit stereo.</p>
+    </div>
+
+    <!-- Tab Content: TAB CAPTURE -->
+    <div id="samplerTab-tab" role="tabpanel" aria-labelledby="samplerTab-tab" class="sampler-tab-panel" hidden>
+      <span class="label">CATTURA DA TAB DEL BROWSER</span>
+      <div class="mgrid">
+        <button class="hw mbtn" id="samplerTabCap" data-act="samplerTabCapture">CATTURA TAB AUDIO</button>
+      </div>
+      <p class="mmsg" id="samplerTabMsg" aria-live="polite"></p>
+      <p class="mnote">Cattura l'audio da un'altra scheda (spotify, youtube, etc). Desktop only. Registra fino a 30 secondi.</p>
+    </div>
+
+    <!-- Tab Content: URL IMPORT -->
+    <div id="samplerTab-url" role="tabpanel" aria-labelledby="samplerTab-url" class="sampler-tab-panel" hidden>
+      <span class="label">IMPORTA DA URL</span>
+      <input type="url" id="samplerUrlInput" placeholder="https://..." style="width: 100%; padding: 8px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--body); color: var(--ink); font-family: var(--mono); font-size: 12px;">
+      <div class="mgrid">
+        <button class="hw mbtn" id="samplerUrlLoad" data-act="samplerUrlImport">CARICA URL</button>
+      </div>
+      <p class="mmsg" id="samplerUrlMsg" aria-live="polite"></p>
+      <p class="mnote">Carica un file audio da URL (mp3, wav, etc). Massimo 30 secondi.</p>
+    </div>
+
+    <!-- Tab Content: FILE UPLOAD -->
+    <div id="samplerTab-file" role="tabpanel" aria-labelledby="samplerTab-file" class="sampler-tab-panel" hidden>
+      <span class="label">CARICA DA FILE</span>
+      <div class="mgrid">
+        <button class="hw mbtn" id="samplerFileBtn" data-act="samplerFileUpload">SCEGLI FILE</button>
+      </div>
+      <input type="file" id="samplerFileInput" accept="audio/*" hidden>
+      <p class="mmsg" id="samplerFileMsg" aria-live="polite"></p>
+      <p class="mnote">Carica un file WAV, MP3, M4A dal tuo dispositivo. Massimo 30 secondi.</p>
+    </div>
+
+    <!-- Destination Selector & Import -->
+    <div id="samplerImportSection" hidden style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+      <span class="label">DESTINAZIONE</span>
+      <select id="samplerTrackSelect" style="width: 100%; padding: 8px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--body); color: var(--ink); font-family: var(--mono); font-size: 12px;">
+        <option value="0">TRACCIA 1</option>
+        <option value="1">TRACCIA 2</option>
+        <option value="2">TRACCIA 3</option>
+        <option value="3">TRACCIA 4</option>
+        <option value="4">TRACCIA 5</option>
+        <option value="5">TRACCIA 6</option>
+      </select>
+      <div class="mgrid">
+        <button class="hw mbtn" id="samplerImportBtn" data-act="samplerImport" style="background: var(--acc); color: var(--acc-ink);">IMPORTA</button>
+      </div>
+    </div>
+
+    <p class="mnote" style="margin-top: 16px;"><b>Tutti i formati</b> vengono convertiti a 48 kHz / 16-bit stereo interno. I campioni più lunghi di 30 secondi vengono troncati.</p>
   </div>
 </div>
 
@@ -3944,6 +4043,7 @@ document.addEventListener('visibilitychange', () => { if (playing && document.vi
 if (/[?&]test\b/.test(location.search)) window.__t = (code) => eval(code);   // solo per i test automatici (?test)
 })();
 </script>
+<script src="sampler-base.js"></script>
 
 </body>
 </html>
