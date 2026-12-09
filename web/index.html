@@ -925,10 +925,31 @@ html[data-skin="spg"] .mbtn[aria-pressed="true"] { background: var(--dark); colo
     <!-- Tab Content: MIC RECORDING -->
     <div id="samplerTab-mic" role="tabpanel" aria-labelledby="samplerTab-mic" class="sampler-tab-panel">
       <span class="label">REGISTRA DAL MICROFONO</span>
-      <div class="mgrid">
-        <button class="hw mbtn rec" id="samplerMicRec" data-act="samplerMicStart">● REGISTRA</button>
-        <button class="hw mbtn" id="samplerMicStop" data-act="samplerMicStop" disabled>FERMA</button>
+
+      <!-- Waveform Canvas for Recording -->
+      <canvas class="sampler-waveform-canvas" id="samplerMicWaveform" width="300" height="100" style="width: 100%; height: auto; background: #1a1a1e; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 8px; display: block;"></canvas>
+
+      <!-- Timer Display -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+        <div style="padding: 8px; background: var(--body); border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 12px; text-align: center;">
+          <small style="color: var(--line);">TEMPO</small><br>
+          <b class="sampler-timer">00:00 / 30.0</b>
+        </div>
+        <div style="padding: 8px; background: var(--body); border: 1px solid var(--line); border-radius: 4px; border-left: 4px solid var(--acc); overflow: hidden;">
+          <small style="color: var(--line);">LIVELLO</small><br>
+          <div style="height: 16px; background: rgba(233,71,59,0.1); border-radius: 2px; overflow: hidden; margin-top: 4px;">
+            <div class="sampler-vu-meter" style="height: 100%; width: 0%; background: linear-gradient(90deg, #2a7f2f, #e9473b); transition: width 50ms linear;"></div>
+          </div>
+        </div>
       </div>
+
+      <!-- Recording Controls -->
+      <div class="mgrid">
+        <button class="hw mbtn rec" data-rec-action="start">● REGISTRA</button>
+        <button class="hw mbtn" data-rec-action="stop" disabled>FERMA</button>
+        <button class="hw mbtn" data-rec-action="pause" disabled>PAUSA</button>
+      </div>
+
       <p class="mmsg" id="samplerMicMsg" aria-live="polite"></p>
       <p class="mnote">Registra fino a 30 secondi. Massima qualità: 48 kHz / 16-bit stereo.</p>
     </div>
@@ -4044,6 +4065,7 @@ if (/[?&]test\b/.test(location.search)) window.__t = (code) => eval(code);   // 
 })();
 </script>
 <script src="sampler-base.js"></script>
+<script src="sampler-recording.js"></script>
 
 </body>
 </html>
