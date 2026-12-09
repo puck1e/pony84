@@ -72,3 +72,44 @@ Il sito è un Worker di Cloudflare con soli file statici, collegato a questo rep
 ## Licenza
 
 © 2026 Fabio Anghilante · Sad Pony Girl. Codice con [licenza MIT](LICENSE). movewire (`web/vendor/movewire/`) è © 2026 Aureliano Bergese, licenza MIT. I nomi PONY84 e Sad Pony Girl e le grafiche della band (maschera, icona, skin) identificano l'autore: se fai una tua versione, dalle un nome e un aspetto diversi. Crediti completi: https://app.sadponygirl.com/crediti/
+
+## Tab Sampler (v0.15.0+)
+
+Interfaccia unificata per importare e registrare campioni audio. Accessibile dal menu PROGETTO con il bottone **SAMPLER**.
+
+### Sorgenti audio
+
+1. **MIC RECORDING**: Registra dal microfono del dispositivo (max 30 secondi, 48 kHz / 16-bit stereo)
+2. **TAB CAPTURE**: Cattura audio da un'altra scheda del browser (desktop only: Chrome, Edge)
+3. **URL IMPORT**: Carica un file audio da URL (mp3, wav, m4a, ogg, flac)
+4. **FILE UPLOAD**: Carica un file dal dispositivo
+
+### File e struttura
+
+- `web/sampler-sheet.css` — styling completo (responsive, supporta i 3 skin: notte, 808, spg)
+- `web/sampler-base.js` — controller di base per sheet open/close e tab switching
+- Fasi future (PHASE 2+):
+  - `web/sampler-recording.js` — MediaRecorder per mic recording, level meters
+  - `web/sampler-capture.js` — getDisplayMedia per tab capture
+  - `web/sampler-import.js` — URL e file import con fetch + decodeAudioData
+  - `web/sampler-waveform.js` — canvas rendering della forma d'onda con AnalyserNode
+  - `web/sampler-preview.js` — playback preview prima dell'import
+
+### Workflow
+
+1. Apri menu PROGETTO → **SAMPLER**
+2. Scegli una sorgente (tab MIC, TAB, URL, FILE)
+3. Registra/carica l'audio
+4. Vedi l'anteprima della forma d'onda (PHASE 2+)
+5. Seleziona traccia destinazione
+6. Clicca IMPORTA
+7. Il campione si salva nella traccia come IndexedDB BLOB
+
+### Specifications
+
+- **Sample rate**: 48 kHz (standard PONY84)
+- **Bit depth**: 16-bit stereo
+- **Max duration**: 30 secondi (troncamento automatico)
+- **Formato output**: WAV interno (codifica Web Audio API)
+- **Storage**: IndexedDB (lo stesso sistema dei campioni caricati manualmente)
+

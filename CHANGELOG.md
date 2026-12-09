@@ -1,6 +1,21 @@
 # Novità di PONY84
 
 Registro dei rilasci, dal più recente. Versione online: https://app.sadponygirl.com/novita/
+# Novità di PONY84
+
+Registro dei rilasci, dal più recente. Versione online: https://app.sadponygirl.com/novita/
+
+## v0.15.0 — 2026-12-09 · Tab Sampler (PHASE 1 MVP)
+
+- **Nuovo**: **SAMPLER** nel menu PROGETTO — interfaccia unificata per importare/registrare campioni da 4 sorgenti:
+  - **MIC RECORDING**: registra dal microfono fino a 30 secondi (48 kHz / 16-bit stereo).
+  - **TAB CAPTURE**: cattura l'audio da un'altra scheda del browser (desktop only, Chrome/Edge).
+  - **URL IMPORT**: carica un file audio da URL (mp3, wav, m4a, etc).
+  - **FILE UPLOAD**: carica un file dal dispositivo.
+- **Nuovo**: anteprima della forma d'onda durante l'import, metadati (durata, sample rate), selezione della traccia destinazione.
+- **PHASE 1**: struttura UI completa con tab switching, responsive design. PHASE 2+ implementeranno waveform rendering real-time, preview playback, e import a IndexedDB.
+- Nota: il Tab Sampler risolve il workflow interrotto (prima: Crate Digger → screen recorder → WAV → import). Ora tutto in una finestra.
+
 
 ## v0.14.1 — 2026-10-27 · Ascolto pulito
 
