@@ -256,6 +256,21 @@ html[data-skin="spg"] .follow[aria-pressed="true"] { background: var(--dark); co
 .wave-knobs { margin-top: 0; }
 .segb:disabled { opacity: .35; cursor: default; }
 .wave-lock { color: var(--orange); }
+
+/* Wave Recording UI */
+.wave-recording { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; background: rgba(201, 55, 44, 0.08); border: 2px solid var(--red); border-radius: 6px; }
+.wave-rec-left, .wave-rec-right { display: flex; flex-direction: column; gap: 4px; }
+.wave-rec-timer { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--red); letter-spacing: 1px; text-align: center; }
+.wave-rec-vu { display: flex; align-items: center; gap: 6px; }
+.wave-rec-vu-bar { flex: 1; height: 20px; background: rgba(201, 55, 44, 0.1); border-radius: 2px; overflow: hidden; }
+.wave-rec-vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2a7f2f, #ffa500, #c9372c); transition: width 50ms linear; }
+.wave-rec-db { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 44px; text-align: right; }
+.wave-rec-msg { grid-column: 1 / -1; font-family: var(--mono); font-size: 12px; color: var(--red); text-align: center; }
+.wave-rec-controls, .wave-preview-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wave-rec-controls .mbtn, .wave-preview-controls .mbtn { background: var(--key); }
+.wave-rec-controls .mbtn:first-child { background: var(--red); color: var(--white); }
+.wave-preview-controls .mbtn:first-child { background: var(--orange); color: var(--ink); }
+
 @media (min-width: 700px) { .wave-btns { grid-template-columns: repeat(7, minmax(0, 1fr)); } .wave-btns .wave-play, .wave-btns .wave-wide { grid-column: auto; } .wave-btns .mbtn { font-size: 12px; letter-spacing: .4px; padding: 0 4px; white-space: nowrap; } }
 
 /* pannello PROGETTO & MIDI */
@@ -839,6 +854,23 @@ html[data-skin="spg"] .mbtn[aria-pressed="true"] { background: var(--dark); colo
     <div class="wavebox" id="waveBox">
       <canvas id="waveCanvas" tabindex="0" role="img" aria-label="Forma d'onda: trascina la maniglia S (START) e la maniglia E (END)"></canvas>
     </div>
+
+    <!-- Recording UI (shown during recording) -->
+    <div class="wave-recording" id="waveRecording" hidden>
+      <div class="wave-rec-left">
+        <div class="label">TEMPO</div>
+        <div class="wave-rec-timer">00:00 / 30.0</div>
+      </div>
+      <div class="wave-rec-right">
+        <div class="label">LIVELLO</div>
+        <div class="wave-rec-vu">
+          <div class="wave-rec-vu-bar"><div class="wave-rec-vu-fill"></div></div>
+          <span class="wave-rec-db">-∞ dB</span>
+        </div>
+      </div>
+      <div class="wave-rec-msg" id="waveRecMsg" aria-live="polite">🔴 Registrazione in corso...</div>
+    </div>
+
     <div class="wave-read">
       <div><span class="label">START</span><b id="wStart">0.000 s</b></div>
       <div><span class="label">END</span><b id="wEnd">0.000 s</b></div>
@@ -846,14 +878,31 @@ html[data-skin="spg"] .mbtn[aria-pressed="true"] { background: var(--dark); colo
       <div><span class="label">ZOOM</span><b id="wZoom">1×</b></div>
     </div>
     <div class="knobs wave-knobs" id="waveKnobs"></div>
-    <div class="wave-btns">
+    <!-- Normal Mode Buttons -->
+    <div class="wave-btns wave-buttons" id="waveButtons">
       <button class="hw mbtn wave-play" data-act="wavePlay">▶ ASCOLTA</button>
+      <button class="hw mbtn rec" data-act="waveRecStart">● REGISTRA MIC</button>
+      <button class="hw mbtn" data-act="waveLoadTab">CARICA TAB/URL</button>
+      <button class="hw mbtn" data-act="load">CARICA FILE…</button>
       <button class="hw mbtn" data-act="waveZoom" data-z="1" aria-label="Ingrandisci">ZOOM +</button>
       <button class="hw mbtn" data-act="waveZoom" data-z="-1" aria-label="Rimpicciolisci">ZOOM −</button>
       <button class="hw mbtn" data-act="waveReset">TUTTO IL FILE</button>
       <button class="hw mbtn" data-act="waveSnap" id="waveSnap" aria-pressed="true">AGGANCIO ZERO</button>
-      <button class="hw mbtn" data-act="load">CARICA WAV…</button>
       <button class="hw mbtn chopgo" data-act="chop">CHOPY84 ▸</button>
+    </div>
+
+    <!-- Recording Mode Buttons (hidden during normal mode) -->
+    <div class="wave-btns wave-rec-controls" id="waveRecControls" hidden>
+      <button class="hw mbtn rec" data-act="waveRecStop">◼ FERMA</button>
+      <button class="hw mbtn" data-act="waveRecPause">⏸ PAUSA</button>
+      <button class="hw mbtn" data-act="waveRecCancel">⊘ ANNULLA</button>
+    </div>
+
+    <!-- Preview Mode Buttons (hidden until recording done) -->
+    <div class="wave-btns wave-preview-controls" id="wavePreviewControls" hidden>
+      <button class="hw mbtn" data-act="waveRecImport">✓ IMPORTA</button>
+      <button class="hw mbtn" data-act="waveRecDiscard">✗ SCARTA</button>
+      <button class="hw mbtn" data-act="waveRecRetry">⟲ RIPROVA</button>
     </div>
     <p class="mnote">Trascina <b>S</b> ed <b>E</b>: quando lasci, senti il risultato. <b>E prima di S</b> = suono al contrario. Due dita per lo zoom, un dito per scorrere. AGGANCIO ZERO evita i clic ai bordi; spegnilo per i glitch.</p>
   </div>
@@ -4064,8 +4113,7 @@ document.addEventListener('visibilitychange', () => { if (playing && document.vi
 if (/[?&]test\b/.test(location.search)) window.__t = (code) => eval(code);   // solo per i test automatici (?test)
 })();
 </script>
-<script src="sampler-base.js"></script>
-<script src="sampler-recording.js"></script>
+<script src="wave-recording.js"></script>
 
 </body>
 </html>
